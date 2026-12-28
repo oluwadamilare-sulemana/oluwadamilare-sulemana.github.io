@@ -1,1 +1,214 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>OLIST ETL Pipeline - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif} .tag{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#2563EB;font-weight:600} .stack{color:#6B6E78;font-size:.9rem;margin:8px 0 24px}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><div class="tag">Data & Engineering</div><h1>OLIST ETL Pipeline</h1><div class="stack">Python · Pandas · Parquet</div><h2>Problem</h2><p>OLIST ships nine relational CSV datasets. Analysts need a single consolidated fact table, but naive joins multiply rows because payments and reviews are one-to-many.</p><h2>Approach</h2><p>Built a Python/Pandas pipeline that aggregates payments and reviews before joining, then exports both CSV and Parquet. Validated row counts and totals at each step.</p><h2>Result</h2><p>A clean analytical fact table ready for BI and ML, with documented row-count checks preventing silent duplication.</p><p><a href="https://github.com/oluwadamilare-sulemana/OLIST-ETL-PROJECT" target="_blank" rel="noopener">View repository →</a></p></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>olist etl - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><h1>olist etl</h1><p>Olist E-Commerce ETL Pipeline</p>
+<p>Project Report — Extract, Transform, Load</p>
+<p>Python · pandas · Jupyter Notebook · Kaggle API (kagglehub)</p>
+<p>1. Project Overview</p>
+<p>This project builds a complete ETL (Extract, Transform, Load) pipeline for the Olist Brazilian e-commerce dataset, sourced live from Kaggle. The dataset is relational, split across 9 CSV files covering orders, order items, products, customers, sellers, payments, reviews, geolocation, and a product-category translation table.</p>
+<p>The end goal is a single, analysis-ready fact table at the order-item grain (one row per item purchased), built by cleaning each source table individually and then joining them together through a carefully sequenced series of left joins.</p>
+<p>This report documents the full pipeline as built: every transformation decision, every data-quality issue found, why each fix was chosen over the alternatives, and the reasoning behind the final join design.</p>
+<p>Guiding principles used throughout</p>
+<p>Look before concluding every data quality issue was inspected directly (filtering to the actual affected rows) before deciding how to handle it, rather than assumed from summary statistics alone.</p>
+<p>“Does math make sense?” test used to decide whether a column should be stored as a number or a string. ID columns (order_id, customer_id, etc.) fail this test summing or averaging them is meaningless so they were kept as strings (object dtype) even when their values look numeric.</p>
+<p>Bare-minimum first the pipeline intentionally skips defensive plumbing (retry logic, schema validation, config files) for this project. That robustness is deliberately deferred to a future iteration, so the focus here stays on the core ETL logic and reasoning.</p>
+<p>Left joins throughout the final join every merge into the fact table preserves every row on the left-hand (order_items) side, so no purchased item is ever silently dropped because a lookup value was missing.</p>
+<p>2. Extract</p>
+<p>Rather than manually downloading CSVs, the dataset is pulled programmatically using Kaggle's kagglehub library a single function call that handles authentication (browser login or a kaggle.json token) and caches the download locally, so repeat runs are fast and don't hit Kaggle's rate limits.</p>
+<p>Final extract code</p>
+<p>from pathlib import Path</p>
+<p>import kagglehub</p>
+<p>import pandas as pd</p>
+<p>path = Path(kagglehub.dataset_download('olistbr/brazilian-ecommerce'))</p>
+<p>orders       = pd.read_csv(path / "olist_orders_dataset.csv")</p>
+<p>order_items  = pd.read_csv(path / "olist_order_items_dataset.csv")</p>
+<p>payments     = pd.read_csv(path / "olist_order_payments_dataset.csv")</p>
+<p>reviews      = pd.read_csv(path / "olist_order_reviews_dataset.csv")</p>
+<p>products     = pd.read_csv(path / "olist_products_dataset.csv")</p>
+<p>customers    = pd.read_csv(path / "olist_customers_dataset.csv")</p>
+<p>sellers      = pd.read_csv(path / "olist_sellers_dataset.csv")</p>
+<p>geolocation  = pd.read_csv(path / "olist_geolocation_dataset.csv")</p>
+<p>category_translation = pd.read_csv(path / "product_category_name_translation.csv")</p>
+<p>This is deliberately the bare-minimum version no dtype= or parse_dates= arguments. Every column loads with pandas' default type guess (almost everything as text/object), which means real issues like text-formatted dates and integer-cast zip codes are visible and fixed explicitly during Transform, rather than hidden by upfront configuration.</p>
+<p>Confirmed load</p>
+<p>orders: (99441, 8)   order_items: (112650, 7)   products: (32951, 9)</p>
+<p>Design note:  All 9 tables are extracted, even though geolocation is not used in the final join. The fact table's core grain requires orders, order_items, products, sellers, customers, payments, and reviews — geolocation was cleaned in case of future geographic analysis, but deliberately left out of the v1 join (see Section 4.9).</p>
+<p>3. Transform — Per-Table Cleaning</p>
+<p>Each of the 9 source tables was inspected and cleaned independently before any joining took place. The sections below cover, for every table: what was found, why it mattered, and the fix applied (or the deliberate decision to leave it as-is).</p>
+<p>3.1 Orders</p>
+<p>Five columns (order_purchase_timestamp, order_approved_at, order_delivered_carrier_date, order_delivered_customer_date, order_estimated_delivery_date) loaded as plain text instead of real dates, since no parse_dates was specified at load time. Converted with:</p>
+<p>date_cols = ["order_purchase_timestamp", "order_approved_at",</p>
+<p>"order_delivered_carrier_date", "order_delivered_customer_date",</p>
+<p>"order_estimated_delivery_date"]</p>
+<p>orders[date_cols] = orders[date_cols].apply(pd.to_datetime)</p>
+<p>Null counts across the delivery-funnel dates increase at each stage (160 → 1,783 → 2,965), consistent with orders naturally dropping off at later stages (cancelled, lost, still in transit) this pattern was verified, not assumed, by cross-tabulating against order_status.</p>
+<p>Data quality finding:  8 orders (0.008% of the dataset) have order_status = “delivered” but a missing order_delivered_customer_date. Inspection showed 7 of the 8 have a valid carrier-handoff date, consistent with a real logging gap (final delivery scan never recorded) rather than corrupted data. Decision: left unchanged, documented. Any delivery-time metric using this column will naturally skip these 8 rows (NaT).</p>
+<p>order_id and customer_id were deliberately kept as text (object), not converted to numeric as they fail the “does math make sense?” test.</p>
+<p>3.2 Order_items</p>
+<p>shipping_limit_date had the same text-vs-date issue, fixed the same way:</p>
+<p>order_items["shipping_limit_date"] = pd.to_datetime(order_items["shipping_limit_date"])</p>
+<p>order_item_id (the position of an item within a multi-item order) was correctly loaded as int64, unlike ID columns, this represents a real sequence/count, so integer type is appropriate. No nulls found anywhere in this table.</p>
+<p>3.3 Payments</p>
+<p>No nulls, correct dtypes on load (payment_value as float64, payment_installments as int64). The table has 103,886 rows versus 99,441 orders investigated rather than assumed.</p>
+<p>Root cause confirmed by inspecting the most-repeated order_id (29 rows for a single order): each row was a distinct voucher payment (different payment_sequential, different payment_value, same payment_type). This confirmed the table's true unique key is the pair (order_id, payment_sequential), not order_id alone, verified with a zero-duplicates check on that combined key.</p>
+<p>3.4 Reviews</p>
+<p>review_creation_date and review_answer_timestamp fixed from text to datetime. review_comment_title (88% null) and review_comment_message (59% null) are heavily null by nature. Most customers leave a star rating without written text, not a data quality defect.</p>
+<p>Data quality finding:  551 orders have more than one review row. Inspection of a sample order showed three genuinely distinct reviews (different review_id, different scores, submitted on different days/times) evidence of repeated review prompts, not duplicate logging. This table cannot be merged directly onto the fact table without first collapsing to one row per order (see Section 3.9).</p>
+<p>3.5 Products</p>
+<p>610 products were missing their entire listing metadata together (product_category_name, product_name_lenght, product_description_lenght, product_photos_qty all null on the same rows) confirmed by filtering to the null-category rows and checking nulls within that subset.</p>
+<p>products["product_category_name"] = products["product_category_name"].fillna("unknown")</p>
+<p>The three numeric metadata columns were left as NaN no numeric placeholder (e.g. 0) would be honest, since 0 has a different meaning than “unknown.” Separately, 2 products (a different, unrelated pair of rows) were missing physical dimensions (weight/length/height/width) left as-is given the negligible scale (0.006% of products).</p>
+<p>3.6 Customers & Sellers</p>
+<p>Both tables loaded customer_zip_code_prefix / seller_zip_code_prefix as int64, silently stripping leading zeros from real 5-digit Brazilian postal (CEP) prefixes the same risk flagged early in the project for exactly this reason. Fixed by casting to string and re-padding:</p>
+<p>customers["customer_zip_code_prefix"] = customers["customer_zip_code_prefix"].astype(str).str.zfill(5)</p>
+<p>sellers["seller_zip_code_prefix"]   = sellers["seller_zip_code_prefix"].astype(str).str.zfill(5)</p>
+<p>Verified with a string-length check afterward 100% of values in both tables came back as exactly 5 characters. No nulls in either table.</p>
+<p>3.7 Geolocation</p>
+<p>Same zip-code leading-zero issue, same fix applied. The table's real issue is scale and duplication: 1,000,163 rows but only 19,015 distinct zip code prefixes (98% of rows are redundant GPS pings for postal areas already seen).</p>
+<p>geolocation_clean = (</p>
+<p>geolocation</p>
+<p>.groupby("geolocation_zip_code_prefix", as_index=False)</p>
+<p>.agg({</p>
+<p>"geolocation_lat": "mean",</p>
+<p>"geolocation_lng": "mean",</p>
+<p>"geolocation_city": "first",</p>
+<p>"geolocation_state": "first",</p>
+<p>})</p>
+<p>)</p>
+<p>Collapsed to one row per zip code (19,015 rows) by averaging latitude/longitude and taking the first city/state value per group. This assumes, but does not independently verify that city/state are consistent within a given zip prefix, a reasonable simplification for this project's scope.</p>
+<p>3.8 Category_Translation</p>
+<p>Inspected and found completely clean: no nulls, correct dtypes, no changes required.</p>
+<p>Merged onto products to add English category names:</p>
+<p>products = products.merge(category_translation, on="product_category_name", how="left")</p>
+<p>products["product_category_name_english"] = products["product_category_name_english"].fillna(</p>
+<p>products["product_category_name"]</p>
+<p>)</p>
+<p>A left join was used deliberately, to avoid silently dropping any product whose category has no translation match. Checking the resulting nulls surfaced two additional Portuguese categories (pc_gamer: 3 products; portateis_cozinha_e_preparadores_de_alimentos: 10 products) that exist in the data but have no entry in Kaggle's own translation table separate from, and in addition to, the 610 “unknown” rows. Both cases were filled with a fallback to the original Portuguese name, preserving the distinction between “no category at all” and “real category, just untranslated.” Row count confirmed unchanged after the merge (32,951), ruling out accidental duplication.</p>
+<p>3.9 Pre-join aggregation: reviews_agg and payments_agg</p>
+<p>Both reviews and payments have a one-to-many relationship with orders (multiple rows can share one order_id). Merging either directly onto the order-item-grain fact table would multiply rows — every matching item row would be duplicated once per extra review or payment row, silently inflating any downstream count or sum. Both tables were therefore collapsed to exactly one row per order_id before joining.</p>
+<p>reviews_agg — most recent review per order</p>
+<p>Chosen approach: keep the most recent review per order, using review_creation_date. An initial single-column sort was checked for ties before being trusted grouping by order_id and counting distinct creation dates showed 159 of the 551 duplicate-review orders had multiple reviews logged on the same date, which a single-column sort could not break correctly.</p>
+<p>reviews_agg = (</p>
+<p>reviews</p>
+<p>.sort_values(["review_creation_date", "review_answer_timestamp"], ascending=False)</p>
+<p>.drop_duplicates(subset="order_id", keep="first")</p>
+<p>)</p>
+<p>Sorting by both columns (creation date, then answer timestamp as a tiebreaker with full time precision) resolved the same-day ties correctly. Result verified at 98,673 rows exactly 99,224 total reviews minus 551 duplicate orders collapsed to one each.</p>
+<p>payments_agg — aggregated payment summary per order</p>
+<p>payments_agg = (</p>
+<p>payments</p>
+<p>.sort_values("payment_value", ascending=False)</p>
+<p>.groupby("order_id")</p>
+<p>.agg(</p>
+<p>payment_value=("payment_value", "sum"),</p>
+<p>payment_installments=("payment_installments", "sum"),</p>
+<p>payment_type=("payment_type", "first"),</p>
+<p>payment_count=("payment_type", "size"),</p>
+<p>)</p>
+<p>.reset_index()</p>
+<p>)</p>
+<p>Column</p>
+<p>Aggregation</p>
+<p>Reasoning</p>
+<p>payment_value</p>
+<p>sum</p>
+<p>The order's true total paid — every row is a real amount contributing to the same order.</p>
+<p>payment_installments</p>
+<p>sum</p>
+<p>Total installment-months committed across all payment rows. Noted limitation: this sums a financing concept (credit card installments) alongside one-off payment types (e.g. vouchers, always 1 installment), which can blend two different meanings into one number — documented as a simplification, not re-designed.</p>
+<p>payment_type</p>
+<p>first, after sorting by payment_value descending</p>
+<p>Captures the dominant payment method (the one contributing the most money) rather than an arbitrary row or an overly complex multi-value list.</p>
+<p>payment_count</p>
+<p>size (row count per order)</p>
+<p>A new column: number of separate payment transactions per order — preserves a signal of payment complexity (e.g. 29 for the known voucher-stacking order) that the other aggregates lose.</p>
+<p>Result verified at 99,440 rows one short of all 99,441 orders. Spot-checked against the known 29-voucher order: payment_value summed correctly to 457.99, payment_count correctly counted all 29 transactions, payment_type correctly resolved to “voucher.” The single order with zero payment rows was later identified in Section 4 as a known edge case, not a processing error.</p>
+<p>4. Building the Fact Table</p>
+<p>The fact table is anchored at the order_items grain (one row per item purchased) every other table is merged onto it, never the reverse. Every join uses how=“left”, so no purchased item is ever dropped because a lookup value (product, seller, customer, payment, or review) was missing; missing matches simply appear as NaN in the new columns.</p>
+<p>Join order matters: customers can only be joined using customer_id, but that column does not exist in order_items. it is only introduced after orders has already been merged in. orders was therefore joined first, ahead of customers, deliberately.</p>
+<p>Step</p>
+<p>Join</p>
+<p>Key</p>
+<p>Adds</p>
+<p>1</p>
+<p>order_items + orders</p>
+<p>order_id</p>
+<p>status, dates, customer_id</p>
+<p>2</p>
+<p>+ products</p>
+<p>product_id</p>
+<p>category (English), dimensions</p>
+<p>3</p>
+<p>+ sellers</p>
+<p>seller_id</p>
+<p>seller location</p>
+<p>4</p>
+<p>+ customers</p>
+<p>customer_id</p>
+<p>customer location</p>
+<p>5</p>
+<p>+ payments_agg</p>
+<p>order_id</p>
+<p>total paid, type, installments, payment count</p>
+<p>6</p>
+<p>+ reviews_agg</p>
+<p>order_id</p>
+<p>review score, comment, dates</p>
+<p>Row-count integrity, verified at every step</p>
+<p>After each individual join, the resulting row count was checked against a predicted value before proceeding, a discipline carried through the entire join, not just applied at the end:</p>
+<p>After step</p>
+<p>Rows</p>
+<p>Columns</p>
+<p>Verified against</p>
+<p>1 (orders)</p>
+<p>112,650</p>
+<p>14</p>
+<p>unchanged from order_items — confirms no duplication</p>
+<p>2 (products)</p>
+<p>112,650</p>
+<p>23</p>
+<p>product_id confirmed unique in products</p>
+<p>3 (sellers)</p>
+<p>112,650</p>
+<p>26</p>
+<p>seller_id confirmed unique in sellers</p>
+<p>4 (customers)</p>
+<p>112,650</p>
+<p>30</p>
+<p>customer_id confirmed unique in customers</p>
+<p>5 (payments_agg)</p>
+<p>112,650</p>
+<p>34</p>
+<p>pre-aggregated to one row per order_id</p>
+<p>6 (reviews_agg)</p>
+<p>112,650</p>
+<p>40</p>
+<p>pre-aggregated to one row per order_id</p>
+<p>Row count held constant at 112,650 identical to the starting order_items table through all six joins. This confirms zero row multiplication and zero silent item loss across the entire join sequence.</p>
+<p>Final null audit</p>
+<p>A full nulls inventory was run across all 40 columns of the completed fact table as a final check. Every null traced back to an already-understood, already-documented cause from the per-table cleaning in Section 3 none were new or unexplained:</p>
+<p>review_* columns — items belonging to orders that were never reviewed (expected; not every order gets a review).</p>
+<p>review_comment_title / review_comment_message — the same optional-text-field pattern seen in raw reviews, now scaled to item-grain.</p>
+<p>order_delivered_* dates — the known delivery-funnel gaps from orders, carried through unchanged.</p>
+<p>product_* metadata and dimension nulls — the 610 “unknown”-category and 2 dimension-less products, appearing multiple times each because those products were ordered more than once.</p>
+<p>payment_* columns (3 nulls) — the one payment-less order, which had exactly 3 items.</p>
+<p>Notable edge case found during verification:  Order bfbd0f9bdef84302105ad712db648a6c (3 items) is the order with zero payment rows. It is marked order_status = “delivered,” but carries a 1-star review stating (translated) “I did not receive the product nor a response from the company.” This contradicts the initial hypothesis that missing-payment orders would simply be cancelled orders. Left unresolved and documented rather than corrected, since there isn't enough information in the dataset to determine the true outcome of this order.</p>
+<p>Result</p>
+<p>The completed fact table (fact) contains 112,650 rows and 40 columns one row per item purchased, enriched with full order, product, seller, customer, payment, and review context.</p>
+<p>5. Load</p>
+<p>The final fact table is saved in two formats, for two different purposes:</p>
+<p>fact.to_parquet("olist_fact_table.parquet", index=False)</p>
+<p>fact.to_csv("olist_fact_table.csv", index=False)</p>
+<p>Format</p>
+<p>Purpose</p>
+<p>Trade-off</p>
+<p>Parquet</p>
+<p>Primary working copy — reloaded for any further analysis</p>
+<p>Preserves exact dtypes (dates stay datetime64, etc.) and loads much faster; not human-readable without pandas or a Parquet viewer.</p>
+<p>CSV</p>
+<p>Human-readable export (Excel, quick sharing, GitHub preview)</p>
+<p>Universally readable, but loses dtype information on reload — dates and numeric types would need to be re-applied if reloaded from this file directly.</p>
+<p>index=False is used on both exports because pandas' internal row index (0, 1, 2, …) is bookkeeping, not real data the fact table's true row identity is the pair (order_id, order_item_id), so the pandas index is intentionally excluded from the saved files.</p>
+<p>6. Summary & Next Steps</p>
+<p>The pipeline is complete end-to-end: 9 raw CSVs pulled live from Kaggle, cleaned individually with every decision documented and verified, aggregated where a one-to-many relationship required it, joined into a single fact table with row-count integrity checked at every step, and saved in two formats for different use cases.</p>
+<p>Deferred to future projects</p>
+<p>Defensive plumbing retry logic for the Kaggle download, schema validation, automated tests. Intentionally out of scope here to keep focus on core ETL logic and reasoning.</p>
+<p>Geolocation_clean is cleaned and ready but not yet joined into the fact table a natural next enrichment step (e.g. customer-to-seller distance) once a specific analytical question calls for it.</p>
+<p>The unresolved edge-case order (Section 4) could be investigated further if the dataset or business context allows it.</p></body></html>

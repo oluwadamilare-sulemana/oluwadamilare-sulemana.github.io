@@ -1,1 +1,305 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Retail Sales Analysis - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif} .tag{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#2563EB;font-weight:600} .stack{color:#6B6E78;font-size:.9rem;margin:8px 0 24px}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><div class="tag">Data & Engineering</div><h1>Retail Sales Analysis</h1><div class="stack">Power BI · DAX · Power Query · Star Schema</div><h2>Problem</h2><p>Retail performance across revenue, categories, regions, channels and time (2023-2024) was scattered and hard to compare.</p><h2>Approach</h2><p>Six-page interactive dashboard on a star schema with DAX measures for trend, contribution and YoY analysis.</p><h2>Result</h2><p>Clear view of what sells, where and when, supporting inventory and channel decisions.</p><p><a href="https://github.com/oluwadamilare-sulemana/Retail-Analysis" target="_blank" rel="noopener">View repository →</a></p></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>retail - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><h1>retail</h1><p>RETAIL SALES PERFORMANCE</p>
+<p>ANALYSIS REPORT</p>
+<p>Are We Actually Profitable or Just Busy?</p>
+<p>Total Revenue</p>
+<p>₦2.14bn</p>
+<p>Jan 2023 — Dec 2024</p>
+<p>Total Profit</p>
+<p>₦911.38M</p>
+<p>After all costs</p>
+<p>Avg Margin</p>
+<p>42%</p>
+<p>All transactions</p>
+<p>Units Sold</p>
+<p>5,547</p>
+<p>Total quantity</p>
+<p>─────────────────────────────────────────</p>
+<p>Prepared by: Data Analytics Team</p>
+<p>Date: April 2026</p>
+<p>Dataset: 1,000 Transactions   |   5 Regions   |   5 Product Categories</p>
+<p>Classification: Internal — Confidential</p>
+<p>1.  Executive Summary</p>
+<p>This report presents a comprehensive analysis of retail sales performance across five regions in Nigeria, covering 1,000 transactions from January 2023 to December 2024. The analysis was commissioned by the CEO in response to concerns raised by the Finance Director that revenue growth may not be translating proportionally into profit growth.</p>
+<p>The key finding is that the business is fundamentally healthy. A 42% average profit margin is sustainable and consistent across all product categories, regions, and discount levels. However, three specific areas require strategic attention: the underperformance of the South region, the low revenue contribution of the Groceries category, and a recurring and unexplained sales dip in November across both years.</p>
+<p>Revenue vs Profit</p>
+<p>Total revenue of ₦2.14bn was generated across the two-year period. After deducting the total cost base of ₦1.23bn, the business retained ₦911.38M in profit — representing a 42% average profit margin. This is a healthy margin for a multi-category retail operation.</p>
+<p>Discounts Are Sustainable</p>
+<p>Profit margins remain consistent at 41–44% across all discount levels from 0% to 20%. Discounting is not hurting profitability. The current discount policy can be maintained with one minor adjustment recommended for the Sports category specifically.</p>
+<p>Regional Imbalance Exists</p>
+<p>The West region leads all five regions in sales and profit, driven primarily by Lagos. The South region significantly underperforms despite being a major commercial area. A targeted regional strategy is recommended.</p>
+<p>Channels Are Balanced</p>
+<p>All three sales channels — In-Store (34.78%), Online (33.88%), and Mobile App (31.34%) — perform within 3.5% of each other. This is a remarkably balanced channel mix that indicates healthy diversification across customer touchpoints.</p>
+<p>2.  Data Overview</p>
+<p>The analysis is based on a structured retail sales dataset containing 1,000 transaction records spanning a full two-year period from January 2023 to December 2024. The dataset was loaded into Power BI for interactive analysis and visualisation.</p>
+<p>2.1  Dataset Structure</p>
+<p>Column</p>
+<p>Data Type</p>
+<p>Description</p>
+<p>Order_ID</p>
+<p>Text</p>
+<p>Unique identifier for each transaction</p>
+<p>Date</p>
+<p>Date</p>
+<p>Transaction date — range Jan 2023 to Dec 2024</p>
+<p>Category</p>
+<p>Text</p>
+<p>5 product categories — Electronics, Clothing, etc.</p>
+<p>Product</p>
+<p>Text</p>
+<p>35 individual products across all categories</p>
+<p>Region</p>
+<p>Text</p>
+<p>5 regions — North, South, East, West, Central</p>
+<p>City</p>
+<p>Text</p>
+<p>15 cities across the 5 regions</p>
+<p>Quantity</p>
+<p>Number</p>
+<p>Units sold per transaction</p>
+<p>Unit_Price_NGN</p>
+<p>Currency</p>
+<p>Standard price per unit in Naira</p>
+<p>Discount_%</p>
+<p>Number</p>
+<p>Discount applied — 0%, 5%, 10%, 15%, or 20%</p>
+<p>Total_Sales_NGN</p>
+<p>Currency</p>
+<p>Gross revenue after discount applied</p>
+<p>COGS_NGN</p>
+<p>Currency</p>
+<p>Cost of goods sold per transaction</p>
+<p>Profit_NGN</p>
+<p>Currency</p>
+<p>Profit = Total Sales minus COGS</p>
+<p>Profit_Margin_%</p>
+<p>Number</p>
+<p>Profit as a percentage of Total Sales</p>
+<p>Payment_Method</p>
+<p>Text</p>
+<p>Cash, Card, POS, or Transfer</p>
+<p>Sales_Channel</p>
+<p>Text</p>
+<p>In-Store, Online, or Mobile App</p>
+<p>2.2  Key Metrics Summary</p>
+<p>Total Revenue</p>
+<p>₦2.14bn</p>
+<p>Total Profit</p>
+<p>₦911.38M</p>
+<p>Total Cost</p>
+<p>₦1.23bn</p>
+<p>Avg Margin</p>
+<p>42%</p>
+<p>Units Sold</p>
+<p>5,547</p>
+<p>3.  Category Performance Analysis</p>
+<p>This section addresses the primary business question: which product categories are driving revenue and profit, and is revenue growth translating into profit growth?</p>
+<p>3.1  Sales and Profit by Category</p>
+<p>Furniture leads all five categories in both total sales and total profit, followed closely by Sports and Electronics. Groceries significantly underperforms all other categories in both revenue and profit terms, despite being a high-frequency purchase category.</p>
+<p>Category</p>
+<p>Total Sales</p>
+<p>Total Profit</p>
+<p>Avg Margin</p>
+<p>Performance</p>
+<p>Furniture</p>
+<p>₦740M+</p>
+<p>₦300M+</p>
+<p>~42%</p>
+<p>🥇 Highest</p>
+<p>Sports</p>
+<p>₦660M+</p>
+<p>₦270M+</p>
+<p>~42%</p>
+<p>🥈 Strong</p>
+<p>Electronics</p>
+<p>₦620M+</p>
+<p>₦255M+</p>
+<p>~42%</p>
+<p>🥉 Solid</p>
+<p>Clothing</p>
+<p>₦600M+</p>
+<p>₦245M+</p>
+<p>~42%</p>
+<p>Average</p>
+<p>Groceries</p>
+<p>~₦75M</p>
+<p>~₦30M</p>
+<p>~42%</p>
+<p>⚠️ Low Volume</p>
+<p>An important observation is that all five categories maintain approximately the same profit margin of 42%. This means the gap between categories is a volume problem — not a pricing or cost problem. Groceries sells far fewer units and lower-value items, not that it is inherently less profitable per sale.</p>
+<p>3.2  Key Findings</p>
+<p>Furniture is the star category — highest revenue, highest profit, consistent margin</p>
+<p>Groceries is a volume problem — the margin is healthy at 42% but transaction values are extremely low</p>
+<p>Electronics, Sports, and Clothing all cluster together in the mid-range with near-identical margins</p>
+<p>No category is losing money — all maintain a sustainable profit margin</p>
+<p>4.  Discount and Margin Impact Analysis</p>
+<p>This section investigates whether the company's discount policy is hurting profitability. The Finance Director expressed concern that margins may be eroding. The data tells a reassuring story.</p>
+<p>4.1  Margin by Category and Discount Level</p>
+<p>The following table shows the average profit margin for each category at each discount level. A drop in margin as discount level increases would indicate that discounting is hurting profitability.</p>
+<p>Category</p>
+<p>0% Disc</p>
+<p>5% Disc</p>
+<p>10% Disc</p>
+<p>15% Disc</p>
+<p>20% Disc</p>
+<p>Furniture</p>
+<p>42.91%</p>
+<p>44.09%</p>
+<p>41.65%</p>
+<p>42.93%</p>
+<p>43.13%</p>
+<p>Electronics</p>
+<p>41.68%</p>
+<p>41.86%</p>
+<p>43.95%</p>
+<p>44.59%</p>
+<p>43.56%</p>
+<p>Groceries</p>
+<p>42.51%</p>
+<p>43.37%</p>
+<p>41.64%</p>
+<p>43.74%</p>
+<p>41.69%</p>
+<p>Clothing</p>
+<p>42.43%</p>
+<p>40.03%</p>
+<p>41.88%</p>
+<p>42.32%</p>
+<p>42.00%</p>
+<p>Sports</p>
+<p>41.03%</p>
+<p>42.96%</p>
+<p>41.87%</p>
+<p>38.99%</p>
+<p>41.64%</p>
+<p>4.2  Key Findings</p>
+<p>Margins remain between 38.99% and 44.59% across all categories at all discount levels — an extremely narrow range</p>
+<p>There is no consistent downward trend in margin as discount level increases — discounts are not hurting profitability</p>
+<p>Sports at 15% discount is the only notable exception — dropping to 38.99% margin — this is the only area requiring monitoring</p>
+<p>The company's cost structure is flexible enough to absorb discounts without margin erosion</p>
+<p>🔑  Critical Finding — Discounts Are Not the Problem</p>
+<p>The CEO's concern about shrinking margins is not caused by the discount policy. Margins are stable and consistent regardless of discount level. The Finance Director should investigate whether the margin concern relates to overall volume growth not keeping pace with fixed cost increases — not the discount structure itself.</p>
+<p>5.  Regional Performance Analysis</p>
+<p>This section examines which regions and cities are driving business performance and which require strategic intervention.</p>
+<p>5.1  Regional Sales Ranking</p>
+<p>Rank</p>
+<p>Region</p>
+<p>Total Sales</p>
+<p>Total Profit</p>
+<p>Avg Margin</p>
+<p>🥇 1</p>
+<p>West</p>
+<p>₦480M+</p>
+<p>₦195M+</p>
+<p>~41%</p>
+<p>🥈 2</p>
+<p>Central</p>
+<p>₦460M+</p>
+<p>₦185M+</p>
+<p>~41%</p>
+<p>🥉 3</p>
+<p>North</p>
+<p>₦440M+</p>
+<p>₦175M+</p>
+<p>~41%</p>
+<p>4</p>
+<p>East</p>
+<p>₦390M+</p>
+<p>₦155M+</p>
+<p>~41%</p>
+<p>5</p>
+<p>South</p>
+<p>₦370M+</p>
+<p>₦148M+</p>
+<p>~41%</p>
+<p>5.2  Key Findings</p>
+<p>West region leads primarily due to Lagos — the largest urban market in Nigeria with the highest purchasing power and population density</p>
+<p>Central region performs surprisingly well — Lokoja, Makurdi, and Lafia combined deliver strong volumes despite smaller urban populations</p>
+<p>South region significantly underperforms relative to its economic importance — Port Harcourt and Benin City have major untapped potential</p>
+<p>All five regions maintain approximately 41% profit margin — the performance gap is purely a volume issue, not a profitability issue</p>
+<p>City-level data from the dashboard map confirms Lagos as the single largest bubble, followed by Kano and Onitsha</p>
+<p>⚠️  South Region Requires Immediate Attention</p>
+<p>The South region ranking fifth out of five is the most actionable finding in this report. Port Harcourt is Nigeria's oil capital and Benin City is a major commercial hub — both should be performing significantly better. A dedicated marketing campaign and potential pricing review for the South region is strongly recommended before Q3 2026 — the peak sales season.</p>
+<p>6.  Sales Channel and Payment Analysis</p>
+<p>6.1  Sales Channel Performance</p>
+<p>Channel</p>
+<p>% of Sales</p>
+<p>Revenue</p>
+<p>Profit</p>
+<p>Assessment</p>
+<p>In-Store</p>
+<p>34.78%</p>
+<p>₦744M</p>
+<p>₦284M</p>
+<p>Highest revenue</p>
+<p>Online</p>
+<p>33.88%</p>
+<p>₦724M</p>
+<p>₦309M</p>
+<p>Highest profit margin</p>
+<p>Mobile App</p>
+<p>31.34%</p>
+<p>₦670M</p>
+<p>₦318M</p>
+<p>Highest profit per sale</p>
+<p>The three channels are remarkably balanced — all within 3.5% of each other in revenue contribution. This is a healthy sign of channel diversification. Notably, while In-Store generates the highest raw revenue, Mobile App and Online generate proportionally higher profit — suggesting lower fulfilment costs in digital channels.</p>
+<p>6.2  Payment Method Insights</p>
+<p>Card payments dominate in West and Central — the highest-performing regions — reflecting an urban, banked customer base</p>
+<p>Cash remains significant in Northern and Eastern cities, reflecting infrastructure gaps in POS and digital payment access</p>
+<p>POS usage is growing and appears consistently across all regions — indicating the infrastructure investment is working</p>
+<p>Bank Transfer is the least preferred method across all regions — likely due to slower processing times</p>
+<p>💳  Payment Infrastructure Opportunity</p>
+<p>Investing in POS infrastructure and mobile payment incentives in the North and East regions could shift a significant portion of cash transactions to digital — reducing cash-handling costs, improving transaction speed, and capturing better transaction data for future analysis.</p>
+<p>7.  Time Trends and Seasonality</p>
+<p>7.1  Year-over-Year Comparison</p>
+<p>Metric</p>
+<p>2023</p>
+<p>2024</p>
+<p>Change</p>
+<p>Total Revenue</p>
+<p>~₦1.0bn</p>
+<p>~₦1.14bn</p>
+<p>▲ Growing</p>
+<p>Total Profit</p>
+<p>~₦430M</p>
+<p>~₦480M</p>
+<p>▲ Growing</p>
+<p>Peak Month</p>
+<p>August</p>
+<p>July</p>
+<p>Slight seasonal shift</p>
+<p>Weakest Month</p>
+<p>February</p>
+<p>February</p>
+<p>Consistent — no change</p>
+<p>7.2  Key Seasonal Patterns</p>
+<p>Q3 is consistently the strongest quarter in both years — August and September record the highest monthly revenues</p>
+<p>February is consistently the weakest month in both years — likely reflecting post-January budget tightening by consumers</p>
+<p>2024 outperforms 2023 in most months confirming year-over-year growth — the business is expanding</p>
+<p>November shows an unexpected dip in both 2023 and 2024 before recovering in December — this pattern requires investigation</p>
+<p>📅  Seasonal Strategy Recommendation</p>
+<p>The business should plan its highest marketing spend and stock levels for Q3 — July through September. February should be treated as a recovery month with targeted promotions to lift the consistent seasonal dip. The November pattern is the most urgent unexplained anomaly and should be investigated for supply chain, staffing, or demand-side causes.</p>
+<p>8.  Recommendations and Next Steps</p>
+<p>Based on the findings across all five areas of analysis, the following five recommendations are presented in order of business priority.</p>
+<p>01</p>
+<p>Invest in South Region Growth — High Priority</p>
+<p>The South region ranks last in both sales and profit despite containing major commercial cities. Allocate a dedicated marketing budget for Port Harcourt and Benin City. Consider targeted regional promotions for Q3 2026 — the identified peak season. A 10–15% revenue uplift in the South region would add approximately ₦37–55M in annual profit.</p>
+<p>02</p>
+<p>Protect Groceries or Exit It — Medium Priority</p>
+<p>Groceries delivers healthy margins but extremely low revenue. The category contributes less than 5% of total revenue. Either invest in bundled promotions to grow transaction volumes, or reduce shelf space and redirect resources to Furniture and Sports which deliver 10x the revenue. A clear decision is needed within the next quarter.</p>
+<p>03</p>
+<p>Maintain Current Discount Policy — Low Urgency</p>
+<p>Discounts are not hurting margins. The 0–20% discount structure is sustainable. However, introduce a cap of 15% specifically for the Sports category where the 15% discount level shows the only notable margin dip at 38.99%. No other changes to discount policy are required.</p>
+<p>04</p>
+<p>Digitalise Payments in North and East — Medium Priority</p>
+<p>Invest in POS machine rollout and mobile transfer incentives specifically for Northern and Eastern cities. This will reduce cash-handling costs, improve transaction speed, and generate better digital data for future analysis. Target a 30% reduction in cash transactions in these regions within 12 months.</p>
+<p>05</p>
+<p>Investigate the November Sales Dip — Immediate Action</p>
+<p>A consistent November dip appears in both 2023 and 2024 with no obvious explanation. This must be investigated before November 2026. Potential causes include a supply chain gap, a marketing spending pause, a competitor promotion period, or a demand-side pattern tied to school fees or end-of-year budget cuts. Understanding this pattern could unlock a significant revenue recovery.</p>
+<p>9.  Conclusion</p>
+<p>This analysis confirms that the business is fundamentally healthy and growing. A 42% average profit margin is sustainable, consistent, and competitive for a multi-category retail operation. Revenue grew year-over-year from 2023 to 2024, and no single category, region, or channel is experiencing a structural profitability problem.</p>
+<p>The Finance Director's concern about margin erosion is understandable but not supported by the data. Margins are stable across all discount levels, all regions, and all product categories. If margin pressure exists at the company level, it is more likely the result of fixed cost growth not being matched by volume growth — a question that falls outside the scope of this dataset but warrants a separate financial review.</p>
+<p>The five recommendations in Section 8 — particularly the South region growth strategy and the November investigation — represent the highest-value opportunities available to the business in the near term. Addressing these two items alone has the potential to deliver an estimated ₦50–80M in additional annual profit based on current margin rates.</p>
+<p>The Bottom Line</p>
+<p>We are profitable. We are growing. But we are leaving money on the table in the South region and we do not yet understand why November underperforms every year. These are the two most important things to fix.</p>
+<p>— End of Report —</p>
+<p>Data Analytics Team   |   April 2026   |   Confidential</p></body></html>

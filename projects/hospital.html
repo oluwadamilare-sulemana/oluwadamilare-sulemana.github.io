@@ -1,1 +1,60 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Hospital Performance Analysis - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif} .tag{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#2563EB;font-weight:600} .stack{color:#6B6E78;font-size:.9rem;margin:8px 0 24px}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><div class="tag">Data & Engineering</div><h1>Hospital Performance Analysis</h1><div class="stack">Power BI · DAX · Power Query · Excel</div><h2>Problem</h2><p>Hospital leadership needed visibility into patient flow, revenue, billing, insurance and doctor performance across one facility.</p><h2>Approach</h2><p>End-to-end analysis with Power Query shaping, a star schema, and DAX measures for KPIs. Delivered an interactive multi-page Power BI dashboard.</p><h2>Result</h2><p>Single source of truth for operational and financial performance, enabling faster decisions on staffing and revenue.</p><p><a href="https://github.com/oluwadamilare-sulemana/hospital-performance-analysis" target="_blank" rel="noopener">View repository →</a></p></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>hospital - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><h1>hospital</h1><p>HOSPITAL PERFORMANCE ANALYSIS</p>
+<p>Executive Summary</p>
+<p>This report presents a structured analysis of hospital performance data covering the period January 2023 to December 2024. The analysis was conducted to address five key operational and financial problems identified by hospital leadership, including the Chief Financial Officer (CFO) and Medical Director.</p>
+<p>Key issues examined include declining revenue per patient, rising outstanding bills, data integrity concerns affecting department-level reporting, inconsistent department name records, and doctor workload distribution. All findings are supported by dashboards built in Microsoft Power BI.</p>
+<p>Background & Problem Statement</p>
+<p>The hospital identified five critical problems requiring data-driven investigation:</p>
+<p>Problem 1: Revenue per patient appears to be declining even as total patient numbers grow — the CFO cannot explain why without clean data.</p>
+<p>Problem 2: Unpaid and part-payment bills are reportedly increasing — the finance team does not know which departments or patient groups are driving this.</p>
+<p>Problem 3: Department heads are reporting different patient volumes than what the system shows — suggesting duplicate or missing records are distorting the numbers.</p>
+<p>Problem 4: The hospital cannot compare performance across departments because department names are recorded inconsistently.</p>
+<p>Problem 5: The Medical Director wants to know which doctors are carrying the highest patient loads — but data quality issues make this impossible to answer accurately.</p>
+<p>Data Cleaning Process</p>
+<p>Before analysis could begin, the dataset was cleaned in Microsoft Power Query to resolve seven identified data quality issues:</p>
+<p>Inconsistent department names — using Replace Values in Power Query.</p>
+<p>Invalid ages — rows with ages outside the valid range of 1 to 110 were removed using Number Filters.</p>
+<p>Missing values — identified and handled appropriately per column context.</p>
+<p>Duplicate records — detected and removed to prevent inflation of patient volume figures.</p>
+<p>Invalid bill amounts — negative bill amounts were flagged using a custom column (Bill Amount Flag) before removal.</p>
+<p>Mixed date formats — consistent date format across the dataset.</p>
+<p>Inconsistent diagnosis names — cleaned using Replace Values to ensure reliable grouping.</p>
+<p>A flag-first approach was adopted for invalid bill amounts to document the identification step before removal, demonstrating transparent data governance practices.</p>
+<p>Key Performance Metrics</p>
+<p>The following headline figures were recorded across the full 2023–2024 period after data cleaning:</p>
+<p>Total Patients: There was a total of 924 patients attended to between the given dataset period</p>
+<p>Total Revenue: A total of 229.29 million revenue was generated</p>
+<p>Average Bill per Patient: The average bill per patient is 248.15 thousands per patient</p>
+<p>Outstanding Bill Rate: The rate of outstanding is 22.73%</p>
+<p>Total Doctors: There is a total number 21 of Doctors in the hospital</p>
+<p>5. Key Findings</p>
+<p>5.1 Patient Volume</p>
+<p>General Medicine recorded the highest patient admissions across both years, while Cardiology had the lowest. Overall patient volume grew slightly from 454 patients in 2023 to 470 patients in 2024, suggesting steady but modest growth. With the patient trend we can also see that there seem to also be a constitent spike in the total patients between April and May and also an all time low between July and August in both years.</p>
+<p>5.2 Revenue & Billing</p>
+<p>General Medicine generated the highest total revenue across both years at approximately 40M, while Cardiology recorded the lowest. The revenue trend line shows significant fluctuation month to month across 2023 and 2024, with notable peaks in April and May 2023 and April and May 2024, and also a notable dip in July of both Years.</p>
+<p>5.3 Insurance & Outstanding Bills</p>
+<p>73.92% of patients were insured through one of five insurance companies, while 16.88% were Private Pay and 9.2% were uninsured. The overall outstanding bill rate stands at 22.73%, meaning nearly 1 in 4 patients have unpaid or part-payment bills. Cardiology and Emergency departments recorded the highest outstanding bill rates, while Lymph Node Cancer and Multiple Injuries diagnoses showed the highest unpaid rates by diagnosis. It can also be observed that 50% or more of the patients in a department are insured and uninsured patients having unpaid bill are just 20 in number compared to 159 for patients that insured but still has unpaid bills.</p>
+<p>5.4 Length of Stay</p>
+<p>Pediatrics recorded the longest average length of stay among all departments, while Cardiology had the shortest. The Stay Group analysis shows that Extended Stay patients generate the highest total revenue, however the declining line across stay groups suggests that longer stays are generating proportionally higher revenue as days of admission increases.</p>
+<p>5.5 Doctor Performance</p>
+<p>Dr. Usman D. carried the highest patient load with approximately 58 patients, followed closely by Dr. Chukwu P. and Dr. Musa H. Dr. Danjuma F. recorded the highest average bill per patient. The department vs doctor average bill comparison shows most doctors billing within a similar range of their department average, though a few doctors show a notable gap worth reviewing.</p>
+<p>6. Recommendations</p>
+<p>6.1 Outstanding Bills The finance team should prioritise follow-up on unpaid and part-payment bills in the Cardiology and Emergency departments, as these recorded the highest outstanding bill rates. A structured billing follow-up process should be introduced, with particular attention to patients diagnosed with Lymph Node Cancer and Multiple Injuries who showed the highest unpaid rates by diagnosis. It is also worth noting that insured patients account for 159 unpaid bills compared to only 20 for uninsured patients, suggesting the outstanding bill problem is not driven by lack of insurance but by billing and collection process gaps.</p>
+<p>Revenue per Patient The CFO should investigate the consistent revenue spikes observed in April and May and the notable dips in July across both 2023 and 2024, as this pattern suggests seasonal or operational factors affecting revenue collection. A pricing and billing audit should be conducted across all departments, with particular focus on Cardiology which recorded both the lowest total revenue and the highest outstanding bill rate.</p>
+<p>Insurance Coverage Despite 73.92% of patients being insured, the outstanding bill rate remains at 22.73% — indicating that insurance coverage alone does not guarantee bill collection. The hospital should review its insurance claims and reimbursement processes to identify why insured patients still account for the majority of unpaid bills, and introduce a more robust follow-up system for insurance reimbursements.</p>
+<p>Doctor Billing Variance The Medical Director should review doctors whose average bill per patient falls significantly below their department average, as this may indicate inconsistent billing practices or undercharging. A standardised billing guideline per department should be introduced to ensure consistent and fair billing across all doctors, particularly given that Dr. Danjuma F. recorded the highest average bill while significant variation exists across the team.</p>
+<p>7. Conclusion</p>
+<p>This analysis of hospital performance data covering January 2023 to December 2024 reveals a hospital experiencing steady patient growth but facing significant challenges in revenue collection and billing efficiency. While total patient volume grew modestly from 454 to 470 patients and General Medicine consistently led both admissions and revenue generation, the 22.73% outstanding bill rate remains the most urgent concern for hospital leadership — particularly given that the majority of unpaid bills are linked to insured patients rather than uninsured ones, pointing to a systemic billing and collections process gap rather than a patient affordability issue.</p>
+<p>The consistent April/May revenue spikes and July dips across both years suggest underlying seasonal or operational patterns that the CFO should investigate and plan around. Meanwhile the doctor performance and length of stay analyses confirm that the hospital has capable medical staff and that longer admissions do generate higher revenue, providing a stable operational foundation to build on.</p>
+<p>The most immediate action hospital leadership should take is a comprehensive review of the billing and insurance reimbursement process, particularly in the Cardiology and Emergency departments, as resolving the outstanding bill problem will have the most direct and significant impact on recovering the revenue the hospital is already generating but not collecting.</p>
+<p>8. Appendix</p>
+<p>Tools Used:</p>
+<p>Microsoft Power Query — Data cleaning and transformation</p>
+<p>Microsoft Power BI — Dashboard development and visualisation</p>
+<p>DAX (Data Analysis Expressions) — Calculated measures</p>
+<p>Dashboard Pages:</p>
+<p>Overview — Executive summary KPIs and high-level trends</p>
+<p>Patient Volume — Admissions by department and month (2023 & 2024)</p>
+<p>Revenue & Billing — Average bill and total revenue by department</p>
+<p>Insurance & Outstanding Bills — Coverage breakdown and unpaid bill analysis</p>
+<p>Length of Stay — Average stay duration and revenue correlation</p>
+<p>Doctor Performance — Patient load and billing variance by doctor</p></body></html>

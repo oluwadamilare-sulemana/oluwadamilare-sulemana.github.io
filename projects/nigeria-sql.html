@@ -1,1 +1,130 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Nigeria Healthcare SQL Analysis - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif} .tag{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#2563EB;font-weight:600} .stack{color:#6B6E78;font-size:.9rem;margin:8px 0 24px}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><div class="tag">Data & Engineering</div><h1>Nigeria Healthcare SQL Analysis</h1><div class="stack">MySQL · Stored Procedures · Views</div><h2>Problem</h2><p>Healthcare data for Nigeria needed structured querying to surface patterns in facilities and outcomes.</p><h2>Approach</h2><p>MySQL schema with stored procedures and views encapsulating reusable analysis logic.</p><h2>Result</h2><p>Reusable, auditable SQL layer for healthcare insights without duplicating logic.</p><p><a href="https://github.com/oluwadamilare-sulemana/nigeria-healthcare-sql-analysis" target="_blank" rel="noopener">View repository →</a></p></body></html>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>nigeria sql - Case Study</title><style>body{font-family:Inter,sans-serif;max-width:760px;margin:40px auto;padding:0 24px;line-height:1.7;color:#17191F}a{color:#2563EB}h1{font-family:Fraunces,serif}</style></head><body><p><a href="../index.html">← Back to portfolio</a></p><h1>nigeria sql</h1><p>NIGERIA HEALTHCARE SQL ANALYSIS</p>
+<p>A Structured SQL Analysis of a Nigerian Healthcare Database</p>
+<p>Tool: MySQL  |  Dataset: 5 Tables · 1,000 Patients · 8,000 Appointments  |  2025</p>
+<p>Prepared by: Oluwadamilare Sulemana Sulaimon  |  oluwadamilare-sulemana.github.io</p>
+<p>1. EXECUTIVE SUMMARY</p>
+<p>This report presents the findings of a comprehensive SQL-based analysis of a Nigerian healthcare database. The analysis was conducted using MySQL Workbench on a relational database comprising five interconnected tables covering patients, appointments, doctors, departments, and treatments.</p>
+<p>The project addressed the full analytical pipeline — from raw data ingestion and cleaning, through schema optimisation and master view creation, to answering 40 targeted business questions covering revenue performance, doctor productivity, patient behaviour, appointment trends, and departmental efficiency.</p>
+<p>Key outputs include a master view joining all five tables, a monthly departmental revenue view, and a stored procedure for dynamic monthly revenue reporting.</p>
+<p>2. DATABASE STRUCTURE</p>
+<p>The database nigeria_health_care consists of five relational tables:</p>
+<p>Table</p>
+<p>Rows</p>
+<p>Key Contents</p>
+<p>patients</p>
+<p>1,000</p>
+<p>Patient demographics, date of birth, gender, address, registration date</p>
+<p>appointments</p>
+<p>8,000</p>
+<p>Appointment date, diagnosis, payment method, appointment status, doctor & department links</p>
+<p>doctors</p>
+<p>~25</p>
+<p>Doctor name, specialisation, hire date</p>
+<p>departments</p>
+<p>8</p>
+<p>Department name, consultation fee</p>
+<p>treatments</p>
+<p>8,000</p>
+<p>Treatment cost, medication cost, total bill</p>
+<p>All five tables were joined into a single master view — health_care_full — using INNER JOINs on patient_id, appointment_id, doctor_id, and department_id. This view served as the primary query surface for all 40 business questions.</p>
+<p>3. DATA CLEANING PROCESS</p>
+<p>Before analysis could begin, the raw dataset required significant cleaning. Eight data quality issues were identified and resolved using standard SQL DDL and DML operations.</p>
+<p>#</p>
+<p>Issue Identified</p>
+<p>Fix Applied</p>
+<p>1</p>
+<p>BOM characters in column names (ï»¿)</p>
+<p>RENAME COLUMN across all 5 tables</p>
+<p>2</p>
+<p>Misspelled table name (appoitments)</p>
+<p>RENAME TABLE to appointments</p>
+<p>3</p>
+<p>Incorrect data types on date columns</p>
+<p>ALTER TABLE ... MODIFY ... DATE</p>
+<p>4</p>
+<p>Inconsistent gender values (male vs Male)</p>
+<p>UPDATE ... WHERE LOWER(gender) = 'male'</p>
+<p>5</p>
+<p>Inconsistent appointment status values</p>
+<p>Standardised to Completed / Cancelled</p>
+<p>6</p>
+<p>Inconsistent payment method values</p>
+<p>Standardised to Cash / Transfer / POS</p>
+<p>7</p>
+<p>Leading/trailing spaces in patient names</p>
+<p>TRIM() applied via UPDATE statement</p>
+<p>8</p>
+<p>Gender mismatches (female names as Male)</p>
+<p>Flag-first approach — gender_flag column</p>
+<p>3.1 Flag-First Gender Audit</p>
+<p>For potential gender mismatches, a flag-first approach was adopted — consistent with best-practice data governance. A gender_flag column was added to the patients table and populated with 'Review' for records where common female names were recorded as Male (and vice versa), and 'OK' for all clean records. This allows the data quality issue to be documented and audited without destructive modification.</p>
+<p>4. KEY FINDINGS</p>
+<p>4.1 Patient & Appointment Volume</p>
+<p>Total unique patients in the database: 1,000</p>
+<p>Total appointments recorded: 8,000 — averaging 8 appointments per patient</p>
+<p>The busiest month by appointment volume was identified using MONTHNAME() grouping</p>
+<p>Appointment cancellation rate was calculated using a CASE WHEN aggregation across the full dataset</p>
+<p>Several patients recorded more than 5 visits — identified using HAVING COUNT() > 5</p>
+<p>4.2 Revenue Performance</p>
+<p>Total revenue was calculated by summing total_bill across all treatments</p>
+<p>Revenue was broken down by department, doctor, payment method, and month</p>
+<p>Each department's percentage share of total revenue was computed using a subquery in the SELECT clause</p>
+<p>The top 5 most expensive individual treatments were identified by ordering on treatment_cost</p>
+<p>Revenue was further split into three streams: treatment cost, medication cost, and consultation fee</p>
+<p>4.3 Doctor Performance</p>
+<p>The doctor with the highest patient load was identified using COUNT(patient_id) grouped by doctor_name</p>
+<p>Top 5 revenue-generating doctors were ranked using SUM(total_bill) with LIMIT 5</p>
+<p>Doctors earning above the average doctor revenue were identified using a correlated subquery</p>
+<p>Doctors hired before 2020 were filtered using YEAR(hire_date) &lt; 2020 to assess experience vs productivity</p>
+<p>Doctors working across multiple departments were identified using HAVING COUNT(DISTINCT department_name) > 1</p>
+<p>4.4 Patient Demographics & Behaviour</p>
+<p>Patient age was calculated dynamically using TIMESTAMPDIFF(YEAR, date_of_birth, CURDATE())</p>
+<p>Gender distribution was calculated using COUNT(DISTINCT patient_id) grouped by gender</p>
+<p>Average, youngest, and oldest patient ages were computed using AVG(), MIN(), and MAX()</p>
+<p>The most common diagnosis was identified using COUNT(diagnosis) grouped by diagnosis</p>
+<p>Patients who visited 3 or more distinct departments were filtered using HAVING COUNT(DISTINCT department_name) >= 3</p>
+<p>4.5 Advanced Outputs</p>
+<p>A monthly departmental revenue VIEW was created for 2025 data — enabling reusable reporting without repeated query writing</p>
+<p>A STORED PROCEDURE (getmonthlyrevenue) was built accepting a month_number parameter, allowing dynamic monthly revenue queries with a single CALL statement</p>
+<p>Patients with no appointment record were identified using a NOT IN subquery</p>
+<p>5. SQL CONCEPTS DEMONSTRATED</p>
+<p>Concept</p>
+<p>Applied In</p>
+<p>Multi-table JOINs</p>
+<p>health_care_full master view (5 tables)</p>
+<p>GROUP BY + HAVING</p>
+<p>Patient visit frequency, doctor department count, revenue thresholds</p>
+<p>CASE WHEN</p>
+<p>Cancellation rate, gender flag population</p>
+<p>Subqueries</p>
+<p>Revenue percentage share, above-average doctor revenue, patients with no appointments</p>
+<p>TIMESTAMPDIFF</p>
+<p>Dynamic age calculation from date_of_birth</p>
+<p>CREATE VIEW</p>
+<p>health_care_full master view, monthly_departmental_revenue view</p>
+<p>CREATE PROCEDURE</p>
+<p>getmonthlyrevenue — dynamic monthly revenue by parameter</p>
+<p>ALTER TABLE</p>
+<p>Data type corrections, column additions, BOM column renaming</p>
+<p>RENAME TABLE</p>
+<p>Fixed misspelled appoitments table</p>
+<p>TRIM / LOWER</p>
+<p>Name cleaning and case-insensitive standardisation</p>
+<p>6. RECOMMENDATIONS</p>
+<p>Based on the analysis, the following actions are recommended for hospital management:</p>
+<p>Investigate the departments and doctors with the highest cancellation rates — high cancellations represent lost revenue and operational inefficiency that should be addressed through scheduling or patient engagement improvements</p>
+<p>Review the revenue split between treatment, medication, and consultation fees to identify whether pricing across streams is optimally balanced</p>
+<p>Use the stored procedure (getmonthlyrevenue) as part of a recurring monthly reporting workflow — automate this call at the end of each month to track revenue trends without manual queries</p>
+<p>Address the gender mismatch flags in the patients table — the 'Review' records identified by the flag-first audit should be verified against patient registration records and corrected</p>
+<p>Leverage the monthly_departmental_revenue view for department-level planning — it provides a ready-made breakdown of revenue by month and department for any given year</p>
+<p>7. CONCLUSION</p>
+<p>This project demonstrates a full SQL analytical workflow on a real-world-style Nigerian healthcare dataset. From raw data ingestion and schema repair, through comprehensive cleaning and master view creation, to 40 business questions answered using a broad range of SQL techniques — the analysis provides a complete picture of hospital operational and financial performance.</p>
+<p>The use of advanced SQL features including stored procedures, views, correlated subqueries, and flag-first data governance reflects the kind of structured, production-aware SQL work expected in professional data environments.</p>
+<p>8. APPENDIX — TOOLS & FILES</p>
+<p>Tool: MySQL 8.0 / MySQL Workbench</p>
+<p>Script: my_sql_project.sql — full cleaning and analysis script</p>
+<p>View 1: health_care_full — 5-table master join view</p>
+<p>View 2: monthly_departmental_revenue — monthly revenue by department for 2025</p>
+<p>Procedure: getmonthlyrevenue(month_number INT) — dynamic monthly revenue</p>
+<p>Portfolio: https://oluwadamilare-sulemana.github.io</p>
+<p>GitHub: https://github.com/oluwadamilare-sulemana</p></body></html>
